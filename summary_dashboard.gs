@@ -7,6 +7,8 @@
  * 棒グラフも同時に更新する。
  */
 function updateSummaryDashboard() {
+  initLogSheets();
+
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var dataSheet = ss.getSheetByName('売上データ');
   var summarySheet = ss.getSheetByName('月次サマリー');
@@ -103,6 +105,36 @@ function updateSummaryDashboard() {
 
   SpreadsheetApp.flush();
   Logger.log('月次サマリーを更新しました。対象月数：' + sortedKeys.length);
+}
+
+// ============================================================
+// ログシート初期化
+// ============================================================
+
+/**
+ * 「メールログ」「エラーログ」シートが存在しない場合に自動作成し、
+ * 1行目に見出し行を設定する。
+ */
+function initLogSheets() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+  var mailLogConfig = {
+    name: 'メールログ',
+    headers: ['日時', '宛先', '件名', 'ステータス', '備考']
+  };
+  var errorLogConfig = {
+    name: 'エラーログ',
+    headers: ['日時', '関数名', 'エラーメッセージ', 'スタックトレース']
+  };
+
+  [mailLogConfig, errorLogConfig].forEach(function(config) {
+    var sheet = ss.getSheetByName(config.name);
+    if (!sheet) {
+      sheet = ss.insertSheet(config.name);
+      sheet.getRange(1, 1, 1, config.headers.length).setValues([config.headers]);
+      Logger.log('シートを作成しました：' + config.name);
+    }
+  });
 }
 
 // ============================================================
